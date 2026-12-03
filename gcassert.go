@@ -264,7 +264,10 @@ func GCAssertCwd(w io.Writer, cwd string, paths ...string) error {
 				}
 				for i := range info.inlinableCallsites {
 					cs := &info.inlinableCallsites[i]
-					if cs.colNo == colNo {
+					// Only an inlining message at the callsite proves that the
+					// call was inlined: other output, such as escape analysis
+					// output, can be reported at the same position.
+					if cs.colNo == colNo && strings.HasPrefix(message, "inlining call to") {
 						cs.passed = true
 					}
 				}

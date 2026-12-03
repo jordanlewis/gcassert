@@ -75,6 +75,9 @@ func badDirective3() {
 			57: {inlinableCallsites: []passInfo{{colNo: 36}}},
 			58: {inlinableCallsites: []passInfo{{colNo: 35}}},
 		},
+		"testdata/inline_escape.go": {
+			6: {inlinableCallsites: []passInfo{{colNo: 23}}},
+		},
 		"testdata/noescape.go": {
 			11: {directives: []assertDirective{noescape}},
 			18: {directives: []assertDirective{noescape}},
@@ -120,6 +123,7 @@ testdata/inline.go:55:	sum += 1: call was not inlined
 testdata/inline.go:58:	test(0).neverInlinedMethod(10): call was not inlined
 testdata/inline.go:60:	otherpkg.A{}.NeverInlined(sum): call was not inlined
 testdata/inline.go:62:	otherpkg.NeverInlinedFunc(sum): call was not inlined
+testdata/inline_escape.go:6:	noInlineNumber(1000): call was not inlined
 testdata/issue5.go:4:	Gen().Layout(): call was not inlined
 `
 
