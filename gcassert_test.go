@@ -131,6 +131,7 @@ testdata/issue5.go:4:	Gen().Layout(): call was not inlined
 		name     string
 		pkgs     []string
 		cwd      string
+		goflags  string
 		expected string
 	}{
 		{
@@ -158,10 +159,20 @@ testdata/issue5.go:4:	Gen().Layout(): call was not inlined
 			cwd:      cwd,
 			expected: expectedOutput,
 		},
+		{
+			name: "trimpath",
+			pkgs: []string{
+				"./testdata",
+				"./testdata/otherpkg",
+			},
+			goflags:  "-trimpath",
+			expected: expectedOutput,
+		},
 	}
 	for _, testCase := range testCases {
 		var w strings.Builder
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Setenv("GOFLAGS", testCase.goflags)
 			var err error
 			if testCase.cwd == "" {
 				err = GCAssert(&w, testCase.pkgs...)

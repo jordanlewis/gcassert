@@ -180,7 +180,9 @@ func GCAssertCwd(w io.Writer, cwd string, paths ...string) error {
 	// Next: invoke Go compiler with -m flags to get the compiler to print
 	// its optimization decisions.
 
-	args := []string{"build", "-gcflags=-m=2 -d=ssa/check_bce/debug=1"}
+	// A -trimpath in GOFLAGS would replace the file paths in that output, which
+	// are matched with those of the parsed files below.
+	args := []string{"build", "-trimpath=false", "-gcflags=-m=2 -d=ssa/check_bce/debug=1"}
 	for i := range paths {
 		if filepath.IsAbs(paths[i]) {
 			args = append(args, paths[i])
@@ -212,6 +214,8 @@ func GCAssertCwd(w io.Writer, cwd string, paths ...string) error {
 
 	scanner := bufio.NewScanner(pr)
 	optInfo := regexp.MustCompile(`([\.\/\w]+):(\d+):(\d+): (.*)`)
+	// Since Go 1.25 the message also names the function: "x escapes to heap in f:".
+	escapesToHeap := regexp.MustCompile(`^(.* escapes to heap)(?: in .*)?:$`)
 	boundsCheck := "Found IsInBounds"
 	sliceBoundsCheck := "Found IsSliceInBounds"
 
@@ -257,8 +261,8 @@ func GCAssertCwd(w io.Writer, cwd string, paths ...string) error {
 							info.passedDirective[i] = true
 						}
 					case noescape:
-						if strings.HasSuffix(message, "escapes to heap:") {
-							printAssertionFailure(cwd, fileSet, info.n, w, message)
+						if m := escapesToHeap.FindStringSubmatch(message); m != nil {
+							printAssertionFailure(cwd, fileSet, info.n, w, m[1]+":")
 						}
 					}
 				}
